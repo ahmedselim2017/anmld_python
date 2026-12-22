@@ -11,7 +11,6 @@ import biotite.structure as b_structure
 import biotite.sequence as b_sequence
 import biotite.structure.io.pdb as b_pdb
 import biotite.structure.io.pdbx as b_pdbx
-import fastpdb
 import loguru
 import networkx as nx
 import numpy as np
@@ -42,27 +41,13 @@ def get_atomarray(
 
     match file_path.suffix:
         case ".pdb":
-            # fastpdb might panic while loading bonds
-            # https://github.com/biotite-dev/fastpdb/pull/25
-            try:
-                structure_file = fastpdb.PDBFile.read(file_path)
-                atomarray = structure_file.get_structure(
-                    extra_fields=extra_fields,
-                    model=structure_index + 1,
-                    *args,
-                    **kwargs,
-                )
-            except BaseException:
-                logger.warning(
-                    "fastpdb panicked while loading the structure, using biotite to load the structure."
-                )
-                structure_file = b_pdb.PDBFile.read(file_path)
-                atomarray = structure_file.get_structure(
-                    extra_fields=extra_fields,
-                    model=structure_index + 1,
-                    *args,
-                    **kwargs,
-                )
+            structure_file = b_pdb.PDBFile.read(file_path)
+            atomarray = structure_file.get_structure(
+                extra_fields=extra_fields,
+                model=structure_index + 1,
+                *args,
+                **kwargs,
+            )
         case ".cif":
             structure_file = b_pdbx.CIFFile.read(file_path)
             atomarray = b_pdbx.get_structure(
